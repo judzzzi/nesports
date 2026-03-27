@@ -5,14 +5,38 @@
 :root {
   --green: #00b37a;
   --green-2: #06d38f;
+  /* Общая ширина «планок» с новостями — по центру страницы */
+  --news-content-width: 1180px;
+}
+
+/* Центрированная колонка контента (главная, футбол, новости) */
+main.news-bar,
+.news-bar {
+  width: 100%;
+  max-width: var(--news-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  box-sizing: border-box;
 }
 
 body {
-  padding-top: 80px; /* компенсируем фиксированную навигацию (и даем небольшой отступ) */
-  background: #00BFFF;
+  margin: 0;
+  padding-top: 72px; /* фиксированный navbar */
+  background: #ffffff;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+}
+
+/* Bootstrap и формы — тот же шрифт */
+.form-control,
+.form-select,
+.btn,
+.modal,
+.navbar {
   font-family: "Montserrat", Arial, Helvetica, sans-serif;
 }
 
@@ -120,94 +144,214 @@ body {
   object-position: 50% 30%;
 }
 
-/* Карточки главной страницы (как на исходных слайдах) */
-.home-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 36px;
-  align-items: start;
-  max-width: 1180px;
-  margin: 0 auto;
-  margin-top: 18px; /* чтобы карточки не "прилипали" к фиксированному nav */
+/* ---------- Главная страница (index): сетка без обрезки фото ---------- */
+.home-page {
+  padding-top: 28px;
+  padding-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  gap: 28px 32px;
+  align-items: stretch;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.home-grid > section,
+.home-grid > .home-right-stack {
+  min-width: 0;
+}
+
+/* Одна новость после поиска — по центру страницы, ограниченная ширина */
+.home-grid.home-grid--single {
+  grid-template-columns: 1fr;
+  max-width: min(720px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+  min-height: min(70vh, 820px);
+  align-content: center;
+  justify-items: center;
+}
+
+.home-grid.home-grid--single > section,
+.home-grid.home-grid--single > .home-right-stack {
+  width: 100%;
+  max-width: min(680px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-grid.home-grid--single .home-right-stack {
+  height: auto;
+  min-height: 0;
+}
+
+.home-grid.home-grid--single .home-card {
+  width: 100%;
+  max-width: min(640px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.home-grid.home-grid--single .home-card.home-card--small {
+  flex: none;
+  min-height: 200px;
+}
+
+.home-grid.home-grid--single .home-card--small img {
+  max-height: min(52vh, 420px);
+  object-fit: contain;
+}
+
+/* Правая колонка = по высоте как левая; две карточки делят высоту пополам */
 .home-right-stack {
   display: flex;
   flex-direction: column;
-  gap: 34px;
-}
-
-.home-card {
-  position: relative;
-  overflow: hidden;
-  background: #00BFFF;
-  text-decoration: none;
-}
-
-.home-card--hero {
-  height: 420px;
-}
-
-.home-card--small {
-  height: 193px;
-}
-
-.home-card img {
-  width: 100%;
+  gap: 20px;
   height: 100%;
-  object-fit: cover;
+  min-height: 0;
 }
 
-.home-card--hero img {
-  /* фото слева: чуть больше "в центре" */
-  object-position: 50% 30%;
+/* Карточка: картинка целиком (contain), текст поверх снизу */
+.home-page .home-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #0a0a0a;
+  text-decoration: none;
+  border-radius: 0;
 }
 
-.home-card--small img {
-  object-position: 50% 40%;
+.home-page .home-card img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
 }
 
-.home-card::after {
+.home-page .home-card--hero img {
+  height: auto;
+  object-position: center bottom;
+}
+
+/* Маленькие карточки: заполняют половину высоты правой колонки */
+.home-page .home-card.home-card--small {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-page .home-card--small img {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  object-position: center center;
+}
+
+.home-page .home-card::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.6) 0%,
-    rgba(0, 0, 0, 0) 60%
-  );
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 55%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 45%, transparent 100%);
   pointer-events: none;
+  z-index: 1;
 }
 
-.home-card--hero .home-card-text {
+.home-page .home-card-text {
   position: absolute;
-  left: 22px;
-  right: 22px;
+  left: 0;
+  right: 0;
   bottom: 0;
-  padding-bottom: 18px;
   z-index: 2;
+  box-sizing: border-box;
+  padding: 18px 20px 16px;
   color: #ffffff;
-  font-weight: 900;
-  font-size: 26px;
-  line-height: 1.1;
   text-align: center;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
 }
 
-.home-card--small .home-card-text {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 0;
-  padding-bottom: 14px;
-  z-index: 2;
-  color: #ffffff;
+.home-page .home-card--hero .home-card-text {
   font-weight: 800;
-  font-size: 15px;
-  line-height: 1.15;
-  text-align: center;
-  background: transparent;
-  padding: 0;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+  font-size: clamp(1rem, 2.2vw, 1.45rem);
+  line-height: 1.2;
+}
+
+.home-page .home-card--small .home-card-text {
+  font-weight: 700;
+  font-size: clamp(0.78rem, 1.35vw, 0.95rem);
+  line-height: 1.25;
+  padding: 14px 12px 12px;
+}
+
+@media (max-width: 991px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .home-right-stack {
+    height: auto;
+  }
+
+  .home-page .home-card.home-card--small {
+    flex: none;
+    min-height: 180px;
+  }
+
+  .home-page .home-card--small img {
+    height: auto;
+    max-height: none;
+    flex: none;
+  }
+}
+
+/* ---------- Страницы home-news*: аккуратная вёрстка, фото без обрезки ---------- */
+.article-page {
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+
+.article-page .custom-news-title {
+  margin-bottom: 28px;
+  font-weight: 800;
+}
+
+.article-lead {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #3a3a3a;
+  margin: 0;
+}
+
+.article-photo {
+  background: #f2f2f2;
+  border-radius: 4px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.article-photo img {
+  width: 100%;
+  max-height: min(420px, 70vh);
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  display: block;
 }
 
 .custom-hero-card::after {
@@ -274,16 +418,23 @@ body {
 }
 
 .custom-photo-right {
-  height: 260px;
+  min-height: 200px;
   overflow: hidden;
-  background: #000;
+  background: #f2f2f2;
+  border-radius: 4px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .custom-photo-right img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 76% 40%;
+  max-height: min(420px, 70vh);
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  display: block;
 }
 
 /* Список новостей (страница "футбол") */
@@ -327,6 +478,7 @@ body {
 /* Футбол (страница-слайд): 3 колонки с фото и текстом снизу */
 .football-main {
   margin-top: 18px;
+  padding-bottom: 40px;
 }
 
 .football-title {
@@ -347,7 +499,7 @@ body {
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
-  height: 310px;
+  min-height: 260px;
   text-decoration: none;
   color: #000;
 }
@@ -358,9 +510,10 @@ body {
 
 .football-item img {
   width: 100%;
-  height: 190px;
-  object-fit: cover;
-  object-position: 50% 28%;
+  height: auto;
+  max-height: 220px;
+  object-fit: contain;
+  object-position: center bottom;
   display: block;
 }
 
@@ -371,6 +524,130 @@ body {
   font-weight: 800;
   font-size: 16px;
   line-height: 1.2;
+}
+
+/* Карусель новостей на странице «футбол» (Bootstrap): фото и текст раздельно */
+.football-carousel {
+  position: relative;
+  width: 100%;
+  max-width: var(--news-content-width);
+  margin: 0 auto;
+  /* узкие поля — стрелки ближе к карточке */
+  padding: 0 10px 3rem;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+/* Одинаковая высота слайдов — стрелки не «прыгают» */
+.football-carousel .carousel-inner {
+  height: 460px;
+  background: transparent;
+}
+
+.football-carousel .carousel-item {
+  height: 460px;
+  background: transparent;
+}
+
+/* Слайд: ссылка на новость; фото и подпись отдельно */
+.football-carousel-slide {
+  display: flex;
+  flex-direction: column;
+  height: 460px;
+  min-height: 460px;
+  text-decoration: none;
+  color: #000;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.football-carousel-slide:hover {
+  color: #000;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.1);
+}
+
+/* Единый блок под фото (все картинки одного размера, без растягивания) */
+.football-carousel-photo {
+  flex: 0 0 340px;
+  width: 100%;
+  height: 340px;
+  margin: 0;
+  padding: 8px;
+  box-sizing: border-box;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.football-carousel-photo img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+}
+
+/* Текст под фото — фиксированная зона, выравнивание по центру */
+.football-carousel-caption {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  padding: 12px 16px 16px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.35;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  background: #fff;
+}
+
+/* Стрелки: фиксированное положение от верха карусели (центр блока фото 340px → 170px), не от высоты слайда */
+.football-carousel .carousel-control-prev,
+.football-carousel .carousel-control-next {
+  width: 40px;
+  height: 40px;
+  top: 170px;
+  bottom: auto;
+  margin-top: 0;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 1;
+  z-index: 5;
+}
+
+.football-carousel .carousel-control-prev {
+  left: 2px;
+}
+
+.football-carousel .carousel-control-next {
+  right: 2px;
+}
+
+.football-carousel .carousel-indicators {
+  bottom: -2.25rem;
+  margin-bottom: 0;
+}
+
+.football-carousel .carousel-indicators [data-bs-target] {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 0;
+  background-color: var(--green);
+  opacity: 0.35;
+}
+
+.football-carousel .carousel-indicators .active {
+  opacity: 1;
 }
 
 /* "зелёная линия" внизу карточек */
@@ -443,6 +720,24 @@ body {
 .custom-footer {
   min-height: 90px;
   background: #f7f7f7;
+}
+
+/* Ссылка на форму обратной связи (то же модальное окно, что и кнопка с мячом) */
+.custom-footer .footer-feedback-open {
+  color: var(--green);
+  font-weight: 700;
+  font-size: inherit;
+  font-family: inherit;
+  padding: 0;
+  margin-left: 0.35rem;
+  vertical-align: baseline;
+  text-decoration: underline;
+  border: 0;
+  background: none;
+}
+
+.custom-footer .footer-feedback-open:hover {
+  color: var(--green-2);
 }
 
 /* Прижимаем нижнюю полоску к низу экрана */
