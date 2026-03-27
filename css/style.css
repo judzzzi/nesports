@@ -1,0 +1,452 @@
+/* Общие стили для лабораторной "Вёрстка сайта" */
+
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap");
+
+:root {
+  --green: #00b37a;
+  --green-2: #06d38f;
+}
+
+body {
+  padding-top: 80px; /* компенсируем фиксированную навигацию (и даем небольшой отступ) */
+  background: #00BFFF;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+}
+
+.custom-navbar {
+  height: 72px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 1030;
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.custom-navbar .container-fluid {
+  align-items: center;
+}
+
+.custom-brand {
+  color: var(--green);
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+/* Верхнее меню (как на исходных слайдах) */
+.custom-nav-segments {
+  width: 100%;
+  height: 72px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.custom-nav-segment {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
+  position: relative;
+  height: 72px;
+}
+
+.custom-nav-segment:not(:first-child) {
+  border-left: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+.custom-nav-segment.active {
+  color: var(--green);
+}
+
+.custom-nav-logo {
+  color: var(--green);
+}
+
+.custom-nav-logo .custom-nav-logo-caret {
+  margin-left: 10px;
+  font-size: 16px;
+  opacity: 0.95;
+  transform: translateY(2px);
+  color: #ffffff; /* как на макете: стрелка белая */
+}
+
+.custom-menu {
+  gap: 0;
+}
+
+.custom-menu .nav-item + .nav-item {
+  border-left: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+.custom-menu .nav-link {
+  color: #ffffff;
+  font-weight: 700;
+  padding-left: 28px;
+  padding-right: 28px;
+}
+
+.custom-menu .nav-link.active,
+.custom-menu .nav-link.show {
+  /* активный пункт меню как в макете (зелёный) */
+  color: var(--green);
+}
+
+/* Блоки-карточки по макету (фото берём из slides, но текст — HTML там, где важно) */
+.custom-hero-card {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  background: #000;
+  border-radius: 0;
+}
+
+.custom-hero-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* одинаковая подгонка кропа для "главного" блока */
+  object-position: 50% 30%;
+}
+
+/* Карточки главной страницы (как на исходных слайдах) */
+.home-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 36px;
+  align-items: start;
+  max-width: 1180px;
+  margin: 0 auto;
+  margin-top: 18px; /* чтобы карточки не "прилипали" к фиксированному nav */
+}
+
+.home-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.home-card {
+  position: relative;
+  overflow: hidden;
+  background: #00BFFF;
+  text-decoration: none;
+}
+
+.home-card--hero {
+  height: 420px;
+}
+
+.home-card--small {
+  height: 193px;
+}
+
+.home-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-card--hero img {
+  /* фото слева: чуть больше "в центре" */
+  object-position: 50% 30%;
+}
+
+.home-card--small img {
+  object-position: 50% 40%;
+}
+
+.home-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0) 60%
+  );
+  pointer-events: none;
+}
+
+.home-card--hero .home-card-text {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 0;
+  padding-bottom: 18px;
+  z-index: 2;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.home-card--small .home-card-text {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  padding-bottom: 14px;
+  z-index: 2;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: center;
+  background: transparent;
+  padding: 0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+.custom-hero-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 55%);
+}
+
+.custom-hero-quote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 30px;
+  z-index: 2;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.custom-small-card {
+  height: 200px;
+  overflow: hidden;
+  background: #000;
+  border-radius: 0;
+  position: relative;
+}
+
+.custom-small-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.custom-small-card.small-top img {
+  object-position: 50% 25%;
+}
+
+.custom-small-card.small-bottom img {
+  object-position: 50% 62%;
+}
+
+.custom-small-card .custom-card-title {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  z-index: 2;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 16px;
+  text-align: left;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.custom-news-title {
+  font-weight: 800;
+  text-align: center;
+  margin-top: 8px;
+  margin-bottom: 18px;
+}
+
+.custom-photo-right {
+  height: 260px;
+  overflow: hidden;
+  background: #000;
+}
+
+.custom-photo-right img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 76% 40%;
+}
+
+/* Список новостей (страница "футбол") */
+.custom-news-card {
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.custom-news-card .custom-news-photo {
+  height: 220px;
+  overflow: hidden;
+  background: #000;
+}
+
+.custom-news-card .custom-news-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* одинаковая подгонка кропа для всех карточек списка */
+  object-position: 50% 28%;
+}
+
+.custom-news-card.news-card-2 .custom-news-photo img {
+  object-position: 50% 28%;
+}
+
+.custom-news-card.news-card-3 .custom-news-photo img {
+  object-position: 50% 28%;
+}
+
+.custom-news-card .custom-news-headline {
+  font-weight: 800;
+  padding: 12px 14px 16px;
+  background: #ffffff;
+  min-height: 70px;
+  display: flex;
+  align-items: flex-end; /* текст внизу блока */
+}
+
+/* Футбол (страница-слайд): 3 колонки с фото и текстом снизу */
+.football-main {
+  margin-top: 18px;
+}
+
+.football-title {
+  color: var(--green);
+  font-weight: 800;
+  text-align: center;
+  font-size: 56px;
+  margin: 0 0 26px;
+}
+
+.football-grid {
+  display: flex;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.football-item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  height: 310px;
+  text-decoration: none;
+  color: #000;
+}
+
+.football-item + .football-item {
+  border-left: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.football-item img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  object-position: 50% 28%;
+  display: block;
+}
+
+.football-item-text {
+  margin-top: auto; /* прижимаем текст к нижней границе карточки */
+  padding: 0 18px 12px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+/* "зелёная линия" внизу карточек */
+.custom-news-card .custom-news-accent {
+  height: 6px;
+  width: 170px;
+  background: var(--green);
+  margin: 0 0 0 14px;
+}
+
+/* Подписка (modal) */
+.custom-subscribe-btn {
+  position: fixed;
+  left: 18px;
+  bottom: 16px;
+  z-index: 1060;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.custom-subscribe-btn svg {
+  width: 54px;
+  height: 54px;
+}
+
+.custom-subscribe-btn img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.custom-subscribe-modal .modal-content {
+  border-radius: 10px;
+  background: rgba(235, 235, 235, 0.95);
+}
+
+.custom-subscribe-modal .modal-header {
+  border: 0;
+  padding-bottom: 0;
+}
+
+.custom-subscribe-modal .modal-title {
+  font-weight: 900;
+}
+
+.custom-subscribe-backdrop-blur {
+  position: relative;
+}
+
+.custom-subscribe-backdrop-blur::before {
+  content: "";
+  position: absolute;
+  inset: -72px -0px -0px -0px;
+  background: url("../slides/4.png") center / cover no-repeat;
+  filter: blur(10px);
+  opacity: 0.65;
+  z-index: 0;
+}
+
+.custom-subscribe-backdrop-blur > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Текст футера */
+.custom-footer {
+  min-height: 90px;
+  background: #f7f7f7;
+}
+
+/* Прижимаем нижнюю полоску к низу экрана */
+main {
+  flex: 1 0 auto;
+}
+

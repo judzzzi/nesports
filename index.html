@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Неспортс — главная</title>
+
+    <link rel="icon" type="image/png" href="photos/3.png" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="css/style.css" rel="stylesheet" />
+    <style>
+      /* Выравнивание навбара по верхней границе */
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .custom-navbar {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      /* Стили для карточек с текстом, выровненным по нижней границе изображения */
+      .home-card {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        text-decoration: none;
+      }
+
+      .home-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .home-card-text {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.4), transparent);
+        color: white;
+        padding: 20px 16px 16px 16px;
+        font-weight: 500;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        font-size: 1rem;
+        line-height: 1.4;
+      }
+
+      /* Стили для большой карточки */
+      .home-card--hero .home-card-text {
+        padding: 30px 24px 24px 24px;
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+
+      /* Стили для маленьких карточек */
+      .home-card--small .home-card-text {
+        padding: 16px 12px 12px 12px;
+        font-size: 0.9rem;
+      }
+
+      /* Остальные стили из вашего CSS (если они не определены в style.css) */
+      .home-grid {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 24px;
+        margin: 32px 0;
+      }
+
+      .home-right-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      @media (max-width: 768px) {
+        .home-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Шапка: логотип (открывает подписку) + меню + стили bootstrap -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark custom-navbar">
+      <div class="custom-nav-segments">
+        <!-- Логотип: кликабелен и ведёт на главную -->
+        <a class="custom-nav-segment custom-nav-logo" href="index.html">
+          <span>неспортс)</span>
+          <span class="custom-nav-logo-caret" aria-hidden="true">▼</span>
+        </a>
+
+        <!-- Пункты меню (по клику открывают страницы) -->
+        <a class="custom-nav-segment" href="football.html">футбол)</a>
+        <a class="custom-nav-segment" href="#">гандбол)</a>
+        <a class="custom-nav-segment" href="#">баскетбол)</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      <div class="home-grid">
+        <!-- Главная большая карточка (открывает новостную сводку) -->
+        <section>
+          <a class="home-card home-card--hero" href="home-news.html">
+            <img src="photos/1.png" alt="Новость: Вингер «Баварии» о «Золотом мяче»" />
+            <div class="home-card-text">
+              «Не думаю об этом». Вингер<br />
+              «Баварии» — о шансах на<br />
+              «Золотой мяч»
+            </div>
+          </a>
+        </section>
+
+        <!-- Две карточки справа -->
+        <aside class="home-right-stack">
+          <a class="home-card home-card--small" href="home-news2.html">
+            <img src="photos/4.png" alt="Новость: Вратарь «Локомотива» о травме" />
+            <div class="home-card-text">
+              Вратарь «Локомотива»<br />
+              Митрошкин опроверг<br />
+              Пиняева после полученной<br />
+              травмы
+            </div>
+          </a>
+
+          <a class="home-card home-card--small" href="home-news3.html">
+            <img src="photos/2.png" alt="Новость: 51 очко Дончича и победа «Лейкерс»" />
+            <div class="home-card-text">
+              51 очко Дончича с дабл-даблом<br />
+              помогло Лейкерс обыграть<br />
+              «Чикаго»
+            </div>
+          </a>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Футер: иконка подписки (открывает модальное окно) -->
+    <footer class="custom-footer border-top py-3">
+      <div class="container position-relative">
+        <div class="text-center text-muted small">© Неспортс</div>
+        <button
+          type="button"
+          class="custom-subscribe-btn"
+          data-bs-toggle="modal"
+          data-bs-target="#subscribeModal"
+          aria-label="Открыть форму подписки"
+          title="Подписка"
+        >
+          <img src="photos/3.png" alt="Подписка" />
+        </button>
+      </div>
+    </footer>
+
+    <!-- Модальное окно: форма подписки -->
+    <div
+      class="modal fade custom-subscribe-modal"
+      id="subscribeModal"
+      tabindex="-1"
+      aria-labelledby="subscribeModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-subscribe-backdrop-blur">
+          <div class="modal-header">
+            <div class="w-100">
+              <div class="text-center text-muted small mb-1">домашняя страница &gt; подписка &gt; оформление</div>
+              <h2 class="modal-title text-center fs-5 mb-0" id="subscribeModalLabel">заполните данные</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+          </div>
+
+          <div class="modal-body">
+            <form class="row g-3" action="#" method="post">
+              <div class="col-12">
+                <label class="form-label fw-bold">НОМЕР ТЕЛЕФОНА</label>
+                <input class="form-control" type="tel" name="phone" placeholder="+7-900-000-00-00" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold">ЭЛЕКТРОННАЯ ПОЧТА</label>
+                <input class="form-control" type="email" name="email" placeholder="example@email.com" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold">ВЫБЕРИТЕ УРОВЕНЬ ПОДПИСКИ</label>
+                <select class="form-select" name="level" required>
+                  <option value="" selected disabled>выберите...</option>
+                  <option value="football">футболист</option>
+                  <option value="fan">спортсмен</option>
+                  <option value="expert">диванный эксперт</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold">ПОЖЕЛАНИЯ В РАССЫЛКЕ</label>
+                <textarea class="form-control" name="wishes" rows="3" placeholder="Напишите пожелания..."></textarea>
+              </div>
+
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="yes" id="consentYes" checked />
+                  <label class="form-check-label" for="consentYes">Я согласен получать рассылки</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="no" id="consentNo" />
+                  <label class="form-check-label" for="consentNo">Я не получаю рассылки</label>
+                </div>
+              </div>
+
+              <div class="col-12 text-center">
+                <button class="btn btn-primary px-5" type="submit">ОТПРАВИТЬ</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
