@@ -1,9 +1,162 @@
 /**
- * Лабораторная №3: обработка формы обратной связи, поиск по списку на главной.
- * Требуется Bootstrap 5 (модальные окна).
+ * Лаб. №3–5: формы, поиск по новостям, Ajax (jQuery) — см. ajax.php.
+ * Нужны jQuery 3 и Bootstrap 5.
  */
 (function () {
   "use strict";
+
+  /** Интервал опроса БД без перезагрузки страницы (мс). */
+  var DB_POLL_MS = 1500;
+
+  function ajaxPhpUrl() {
+    return /\/pages\//.test(window.location.pathname || "") ? "../ajax.php" : "ajax.php";
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function nl2brEscaped(text) {
+    return escapeHtml(String(text || "")).replace(/\r\n|\r|\n/g, "<br />");
+  }
+
+  /** Перерисовка главной сетки из ответа ajax.php?news=1 (как в index.php). */
+  function renderHomeGridFromNews(rows) {
+    var grid = document.querySelector(".home-grid");
+    if (!grid || !rows) return;
+
+    var hero = null;
+    var smalls = [];
+    rows.forEach(function (row) {
+      if (row.card_type === "hero") hero = row;
+      else smalls.push(row);
+    });
+
+    var parts = [];
+    if (hero) {
+      parts.push('<section><a class="home-card home-card--hero" href="' + escapeHtml(hero.link_url || "") + '">');
+      parts.push('<img src="' + escapeHtml(hero.image_path || "") + '" alt="" />');
+      parts.push('<div class="home-card-text">' + nl2brEscaped(hero.title) + "</div>");
+      parts.push("</a></section>");
+    }
+    parts.push('<aside class="home-right-stack">');
+    smalls.forEach(function (item) {
+      parts.push('<a class="home-card home-card--small" href="' + escapeHtml(item.link_url || "") + '">');
+      parts.push('<img src="' + escapeHtml(item.image_path || "") + '" alt="" />');
+      parts.push('<div class="home-card-text">' + nl2brEscaped(item.title) + "</div>");
+      parts.push("</a>");
+    });
+    parts.push("</aside>");
+    grid.innerHTML = parts.join("");
+
+    var input = document.getElementById("newsSearchFilter");
+    if (input && input.value && input.value.trim()) {
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+
+  function loadNewsFromDbAjax() {
+    if (typeof window.jQuery === "undefined") return;
+    if (!document.querySelector(".home-grid")) return;
+
+    window.jQuery.get(ajaxPhpUrl() + "?news=1", function (data) {
+      if (data && data.ok && data.news) {
+        renderHomeGridFromNews(data.news);
+      }
+    }, "json");
+  }
+
+  function initNewsDbAutoRefresh() {
+    if (typeof window.jQuery === "undefined") return;
+    if (!document.querySelector(".home-grid")) return;
+
+    window.setInterval(loadNewsFromDbAjax, DB_POLL_MS);
+  }
+
+  function renderAjaxFeedbackItems(items) {
+    var $el = window.jQuery ? jQuery("#ajaxFeedbackList") : null;
+    if (!$el || !$el.length) return;
+
+    if (!items || !items.length) {
+      $el.html('<p class="text-muted mb-0">Пока нет записей из форм.</p>');
+      return;
+    }
+
+    var parts = ['<ul class="list-group list-group-flush border rounded overflow-hidden">'];
+    items.forEach(function (row) {
+      var typeLabel = row.form_type === "subscribe" ? "Подписка" : "Обратная связь";
+      var line2 =
+        row.form_type === "subscribe"
+          ? "уровень: " + escapeHtml(row.level || "—")
+          : escapeHtml((row.message || "").slice(0, 120)) + (String(row.message || "").length > 120 ? "…" : "");
+      parts.push(
+        '<li class="list-group-item py-2 px-3">' +
+          '<div class="fw-semibold">' +
+          escapeHtml(typeLabel) +
+          " · " +
+          escapeHtml(row.full_name || "") +
+          "</div>" +
+          '<div class="text-muted small">' +
+          escapeHtml(row.email || "") +
+          (row.phone ? " · " + escapeHtml(row.phone) : "") +
+          "</div>" +
+          '<div class="small mt-1">' +
+          line2 +
+          "</div>" +
+          '<div class="text-muted small mt-1">' +
+          escapeHtml(String(row.created_at || "")) +
+          "</div>" +
+          "</li>"
+      );
+    });
+    parts.push("</ul>");
+    $el.html(parts.join(""));
+  }
+
+  function loadFeedbackListAjax() {
+    var $status = window.jQuery ? jQuery("#ajaxFeedbackStatus") : null;
+    if ($status && $status.length) {
+      $status.text("Загрузка…");
+    }
+    window.jQuery
+      .get(ajaxPhpUrl(), function (data) {
+        if (data && data.ok && data.items) {
+          renderAjaxFeedbackItems(data.items);
+          if ($status && $status.length) {
+            $status.text("Обновлено; следующее — через 15 с");
+          }
+        } else {
+          renderAjaxFeedbackItems([]);
+          if ($status && $status.length) {
+            $status.text(data && data.error ? data.error : "Ошибка ответа");
+          }
+        }
+      }, "json")
+      .fail(function () {
+        jQuery("#ajaxFeedbackList").html(
+          '<p class="text-danger mb-0">Не удалось загрузить список. Проверьте ajax.php и MySQL.</p>'
+        );
+        if ($status && $status.length) {
+          $status.text("Ошибка сети");
+        }
+      });
+  }
+
+  function initAjaxFeedbackPanel() {
+    if (typeof window.jQuery === "undefined") return;
+    if (!jQuery("#ajaxFeedbackList").length) return;
+
+    loadFeedbackListAjax();
+    window.setInterval(loadFeedbackListAjax, DB_POLL_MS);
+
+    jQuery("#ajaxFeedbackRefreshBtn").on("click", function () {
+      loadFeedbackListAjax();
+    });
+  }
 
   /**
    * Локальная часть: буквы, цифры и ._%+-
@@ -31,7 +184,7 @@
     const emailEl = form.querySelector('[name="email"]');
     const levelEl = form.querySelector('[name="level"]');
     const wishesEl = form.querySelector('[name="wishes"]');
-    const consentYes = form.querySelector('input.form-check-input[type="checkbox"][value="yes"]');
+    const consentYes = form.querySelector('input[name="consent_yes"]');
 
     return {
       name: nameEl ? nameEl.value.trim() : "",
@@ -41,6 +194,17 @@
       wishes: wishesEl ? wishesEl.value.trim() : "",
       consentNewsletter: consentYes ? consentYes.checked : false,
     };
+  }
+
+  function postFormAjax(form) {
+    return window.jQuery.ajax({
+      url: ajaxPhpUrl(),
+      type: "POST",
+      data: new FormData(form),
+      processData: false,
+      contentType: false,
+      dataType: "json",
+    });
   }
 
   function collectContactPayload(form) {
@@ -173,17 +337,36 @@
         console.log("Данные формы подписки (мяч):", payload);
 
         if (ok) {
-          console.log("Подписка: форма проверена (демо, сервер не вызывается).");
-          if (typeof gtag === "function") {
-            gtag("event", "subscribe_form_success", { event_category: "form" });
-          }
-          hideModalById("subscribeModal");
-          window.setTimeout(function () {
-            showResultModal(
-              true,
-              "Спасибо! Подписка оформлена (учебный проект — данные не уходят на сервер)."
-            );
-          }, 350);
+          postFormAjax(form)
+            .done(function (data) {
+              if (!data || !data.ok) {
+                showResultModal(false, (data && data.error) || "Ошибка сервера");
+                return;
+              }
+              if (data.items) {
+                renderAjaxFeedbackItems(data.items);
+              }
+              console.log("Подписка: данные сохранены через ajax.php.");
+              if (typeof gtag === "function") {
+                gtag("event", "subscribe_form_success", { event_category: "form" });
+              }
+              hideModalById("subscribeModal");
+              window.setTimeout(function () {
+                showResultModal(true, "Спасибо! Подписка оформлена, данные сохранены.");
+              }, 350);
+            })
+            .fail(function (xhr) {
+              console.error(xhr);
+              var data = xhr.responseJSON;
+              if (data && data.items) {
+                renderAjaxFeedbackItems(data.items);
+              }
+              var msg = "Не удалось сохранить на сервере (ajax.php).";
+              if (data && data.error) {
+                msg = data.error;
+              }
+              showResultModal(false, msg);
+            });
         } else {
           const msg = errors.join(" ");
           console.warn("Ошибка валидации подписки:", errors);
@@ -208,17 +391,36 @@
         console.log("Данные формы обратной связи:", payload);
 
         if (ok) {
-          console.log("Обратная связь: форма проверена (демо, сервер не вызывается).");
-          if (typeof gtag === "function") {
-            gtag("event", "contact_form_success", { event_category: "form" });
-          }
-          hideModalById("contactFeedbackModal");
-          window.setTimeout(function () {
-            showResultModal(
-              true,
-              "Сообщение принято (учебный проект — запрос не отправляется на сервер)."
-            );
-          }, 350);
+          postFormAjax(form)
+            .done(function (data) {
+              if (!data || !data.ok) {
+                showResultModal(false, (data && data.error) || "Ошибка сервера");
+                return;
+              }
+              if (data.items) {
+                renderAjaxFeedbackItems(data.items);
+              }
+              console.log("Обратная связь: данные сохранены через ajax.php.");
+              if (typeof gtag === "function") {
+                gtag("event", "contact_form_success", { event_category: "form" });
+              }
+              hideModalById("contactFeedbackModal");
+              window.setTimeout(function () {
+                showResultModal(true, "Сообщение принято и сохранено.");
+              }, 350);
+            })
+            .fail(function (xhr) {
+              console.error(xhr);
+              var data = xhr.responseJSON;
+              if (data && data.items) {
+                renderAjaxFeedbackItems(data.items);
+              }
+              var msg = "Не удалось сохранить на сервере (ajax.php).";
+              if (data && data.error) {
+                msg = data.error;
+              }
+              showResultModal(false, msg);
+            });
         } else {
           const msg = errors.join(" ");
           console.warn("Ошибка валидации обратной связи:", errors);
@@ -314,8 +516,13 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    if (typeof window.jQuery === "undefined") {
+      console.error("Подключите jQuery перед assets/js/script.js (лаб. №5).");
+    }
     initSubscribeForms();
     initContactForms();
     initNewsSearch();
+    initNewsDbAutoRefresh();
+    initAjaxFeedbackPanel();
   });
 })();

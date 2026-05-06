@@ -1,90 +1,3 @@
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Несспортс — новость</title>
-
-    <link rel="icon" type="image/png" href="photos/3.png" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="css/style.css" rel="stylesheet" />
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "G-XXXXXXXXXX");
-    </script>
-  </head>
-  <body>
-    <!-- Шапка (navbar): используется на всех шаблонах страницы -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark custom-navbar">
-      <div class="custom-nav-segments">
-        <!-- Логотип: кликабелен и ведёт на главную -->
-        <a class="custom-nav-segment custom-nav-logo" href="index.html">
-          <span>неспортс)</span>
-          <span class="custom-nav-logo-caret" aria-hidden="true">▼</span>
-        </a>
-
-        <!-- Активный пункт подсвечивается зелёным -->
-        <a class="custom-nav-segment active" href="football.html">футбол)</a>
-        <a class="custom-nav-segment" href="#">гандбол)</a>
-        <a class="custom-nav-segment" href="#">баскетбол)</a>
-      </div>
-    </nav>
-
-    <main class="news-bar py-4">
-      <!-- Детальная страница новости -->
-      <h1 class="custom-news-title fs-2">«Сельта» принимала «Лион» — сыграли 1:1</h1>
-
-      <div class="row align-items-center g-4">
-        <section class="col-lg-7">
-          <!-- Основной текст новости (как отдельный элемент страницы) -->
-          <p class="text-muted" style="font-size: 18px; line-height: 1.5; margin-bottom: 0">
-            Последние 40 минут испанцам приходилось играть вдевятером после удаления Борхи Иглесиаса, а в конце
-            Йону Раду обидно пропустил под собой мяч после удара Эндрика. Бразильц забил за «Лион» впервые в
-            начале февраля, у него 10 очков по «гол+пас» за 14 матчей в клубе.
-          </p>
-        </section>
-
-        <aside class="col-lg-5">
-          <!-- Картинка справа по макету -->
-          <div class="custom-photo-right">
-            <img src="photos/5.png" alt="Фото для новости" />
-          </div>
-        </aside>
-      </div>
-    </main>
-
-    <footer class="custom-footer border-top py-3">
-      <div class="news-bar position-relative">
-        <div class="text-center text-muted small">
-          © Несспортс
-          <button
-            type="button"
-            class="btn btn-link footer-feedback-open"
-            data-bs-toggle="modal"
-            data-bs-target="#contactFeedbackModal"
-          >
-            обратная связь
-          </button>
-        </div>
-        <button
-          type="button"
-          class="custom-subscribe-btn"
-          data-bs-toggle="modal"
-          data-bs-target="#subscribeModal"
-          aria-label="Открыть форму подписки"
-          title="Подписка"
-        >
-          <img src="photos/3.png" alt="Подписка" />
-        </button>
-      </div>
-    </footer>
-
-    <!-- Модальное окно подписки -->
     <div
       class="modal fade custom-subscribe-modal"
       id="subscribeModal"
@@ -164,7 +77,7 @@
 
               <div class="col-12">
                 <div class="form-check">
-                  <input class="form-check-input" type="checkbox" value="yes" id="consentYes" checked />
+                  <input class="form-check-input" type="checkbox" name="consent_yes" value="1" id="consentYes" checked />
                   <label class="form-check-label" for="consentYes">Я согласен получать рассылки</label>
                 </div>
                 <div class="form-check">
@@ -278,8 +191,8 @@
       </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="script.js"></script>
+    <script src="../assets/js/script.js"></script>
   </body>
 </html>
-

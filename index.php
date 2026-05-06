@@ -1,13 +1,49 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/script.php';
+
+function h(string $s): string
+{
+    return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+}
+
+$dbError = null;
+try {
+    $newsItems = get_news_items();
+} catch (Throwable $e) {
+    $newsItems = [];
+    $dbError = 'Не удалось подключиться к базе. Создайте БД и импортируйте database/schema.sql, проверьте config.php.';
+}
+
+$hero = null;
+$smalls = [];
+foreach ($newsItems as $row) {
+    if (($row['card_type'] ?? '') === 'hero') {
+        $hero = $row;
+    } else {
+        $smalls[] = $row;
+    }
+}
+
+$subscribeIcon = web_public_asset_versioned('assets/photos/3.png');
+if ($dbError === null) {
+    try {
+        $subscribeIcon = web_public_asset_versioned(get_subscribe_image_path());
+    } catch (Throwable) {
+    }
+}
+?>
 <!doctype html>
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Несспортс — футбол</title>
+    <title>Неспортс — главная</title>
 
-    <link rel="icon" type="image/png" href="photos/3.png" />
+    <link rel="icon" type="image/png" href="<?php echo h($subscribeIcon); ?>" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="css/style.css" rel="stylesheet" />
+    <link href="assets/css/style.css" rel="stylesheet" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -19,109 +55,58 @@
     </script>
   </head>
   <body>
-    <!-- Шапка (navbar): логотип + меню + dropdown на основе Bootstrap -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark custom-navbar">
       <div class="custom-nav-segments">
-        <!-- Логотип: кликабелен и ведёт на главную -->
-        <a class="custom-nav-segment custom-nav-logo" href="index.html">
+        <a class="custom-nav-segment custom-nav-logo" href="index.php">
           <span>неспортс)</span>
           <span class="custom-nav-logo-caret" aria-hidden="true">▼</span>
         </a>
-
-        <!-- Активный пункт подсвечивается зелёным -->
-        <a class="custom-nav-segment active" href="football.html">футбол)</a>
+        <a class="custom-nav-segment" href="pages/football.php">футбол)</a>
         <a class="custom-nav-segment" href="#">гандбол)</a>
         <a class="custom-nav-segment" href="#">баскетбол)</a>
       </div>
     </nav>
 
-    <main class="football-main news-bar">
-      <!-- Заголовок категории -->
-      <h1 class="football-title">футбол)</h1>
+    <main class="home-page news-bar">
+      <?php if ($dbError !== null) : ?>
+        <div class="alert alert-warning" role="alert"><?php echo h($dbError); ?></div>
+      <?php endif; ?>
 
-      <!-- Карусель новостей (Bootstrap): по кругу, каждый слайд — ссылка -->
-      <div
-        id="footballNewsCarousel"
-        class="carousel slide football-carousel"
-        data-bs-ride="carousel"
-        data-bs-interval="4500"
-        data-bs-wrap="true"
-        aria-label="Новости футбола"
-      >
-        <div class="carousel-indicators">
-          <button
-            type="button"
-            data-bs-target="#footballNewsCarousel"
-            data-bs-slide-to="0"
-            class="active"
-            aria-current="true"
-            aria-label="Слайд 1"
-          ></button>
-          <button type="button" data-bs-target="#footballNewsCarousel" data-bs-slide-to="1" aria-label="Слайд 2"></button>
-          <button type="button" data-bs-target="#footballNewsCarousel" data-bs-slide-to="2" aria-label="Слайд 3"></button>
-        </div>
+      <div class="mb-3">
+        <label for="newsSearchFilter" class="form-label fw-bold">Поиск по новостям</label>
+        <input
+          type="text"
+          id="newsSearchFilter"
+          class="form-control"
+          placeholder="Введите слово из заголовка — список отфильтруется"
+          autocomplete="off"
+        />
+      </div>
+      <div class="home-grid">
+        <?php if ($hero !== null) : ?>
+        <section>
+          <a class="home-card home-card--hero" href="<?php echo h($hero['link_url']); ?>">
+            <img src="<?php echo h(web_public_asset_versioned($hero['image_path'] ?? '')); ?>" alt="" />
+            <div class="home-card-text"><?php echo nl2br(h($hero['title'])); ?></div>
+          </a>
+        </section>
+        <?php endif; ?>
 
-        <div class="carousel-inner">
-          <div class="carousel-item active">
-            <a class="football-carousel-slide" href="news.html" aria-label="Открыть новость 1">
-              <div class="football-carousel-photo">
-                <img src="photos/5.png" alt="«Сельта» принимала «Лион» — сыграли 1:1" />
-              </div>
-              <div class="football-carousel-caption">
-                «Сельта» принимала «Лион» —<br />
-                сыграли 1:1
-              </div>
-            </a>
-          </div>
-          <div class="carousel-item">
-            <a class="football-carousel-slide" href="news2.html" aria-label="Открыть новость 2">
-              <div class="football-carousel-photo">
-                <img src="photos/6.png" alt="Вальверде — и еще забил «Сити» три." />
-              </div>
-              <div class="football-carousel-caption">
-                Вальверде спрятал проблемы «Реала» —<br />
-                и еще забил «Сити» три.
-              </div>
-            </a>
-          </div>
-          <div class="carousel-item">
-            <a class="football-carousel-slide" href="news3.html" aria-label="Открыть новость 3">
-              <div class="football-carousel-photo">
-                <img src="photos/7.png" alt="«Штутгарт» дома проиграл «Порту» — 1:2" />
-              </div>
-              <div class="football-carousel-caption">
-                «Штутгарт» дома проиграл «Порту» —<br />
-                1:2
-              </div>
-            </a>
-          </div>
-        </div>
-
-        <button
-          class="carousel-control-prev"
-          type="button"
-          data-bs-target="#footballNewsCarousel"
-          data-bs-slide="prev"
-        >
-          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">Предыдущая</span>
-        </button>
-        <button
-          class="carousel-control-next"
-          type="button"
-          data-bs-target="#footballNewsCarousel"
-          data-bs-slide="next"
-        >
-          <span class="carousel-control-next-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">Следующая</span>
-        </button>
+        <aside class="home-right-stack">
+          <?php foreach ($smalls as $item) : ?>
+          <a class="home-card home-card--small" href="<?php echo h($item['link_url']); ?>">
+            <img src="<?php echo h(web_public_asset_versioned($item['image_path'] ?? '')); ?>" alt="" />
+            <div class="home-card-text"><?php echo nl2br(h($item['title'])); ?></div>
+          </a>
+          <?php endforeach; ?>
+        </aside>
       </div>
     </main>
 
     <footer class="custom-footer border-top py-3">
       <div class="news-bar position-relative">
         <div class="text-center text-muted small">
-          © Несспортс
+          © Неспортс
           <button
             type="button"
             class="btn btn-link footer-feedback-open"
@@ -139,7 +124,7 @@
           aria-label="Открыть форму подписки"
           title="Подписка"
         >
-          <img src="photos/3.png" alt="Подписка" />
+          <img src="<?php echo h($subscribeIcon); ?>" alt="Подписка" />
         </button>
       </div>
     </footer>
@@ -223,7 +208,7 @@
 
               <div class="col-12">
                 <div class="form-check">
-                  <input class="form-check-input" type="checkbox" value="yes" id="consentYes" checked />
+                  <input class="form-check-input" type="checkbox" name="consent_yes" value="1" id="consentYes" checked />
                   <label class="form-check-label" for="consentYes">Я согласен получать рассылки</label>
                 </div>
                 <div class="form-check">
@@ -337,8 +322,8 @@
       </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="script.js"></script>
+    <script src="assets/js/script.js"></script>
   </body>
 </html>
-

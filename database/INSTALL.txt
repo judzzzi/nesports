@@ -1,0 +1,51 @@
+Лабораторная №4 — установка БД и Open Server Panel 6
+
+=== Open Server Panel 6: сайт не в меню / не открывается ===
+
+1. Папка проекта в home и имя в .osp/project.ini должны совпадать, например папка «nesports»
+   и секция [nesports] → сайт http://nesports/ или https://nesports/
+
+2. В корне проекта — папка .osp и файл .osp/project.ini. Если папка называется nesports.local,
+   в ini должно быть [nesports.local].
+
+3. В project.ini параметр php_engine = PHP-8.3 должен совпадать с РЕАЛЬНО установленным
+   модулем. Откройте меню OSPanel → «Модули» и включите эту версию PHP (например PHP-8.2).
+   Если у вас только PHP-8.2 — в project.ini напишите: php_engine = PHP-8.2
+
+4. Включите MySQL (Модули → MySQL-…).
+
+5. Перезапустите OSPanel (Перезапустить в меню).
+
+6. В config.php для OSP 6 часто нужен не 127.0.0.1, а имя модуля MySQL, например:
+   const DB_HOST = 'MySQL-8.4';
+   (точное имя смотрите в списке модулей — как написано там, так и в кавычках).
+
+7. Открывайте: http://nesports/ (если папка home называется nesports) или ваш домен из OSPanel.
+
+=== База данных ===
+
+1. Создайте базу: CREATE DATABASE nesports CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+2. Импортируйте database/schema.sql через phpMyAdmin (домен phpmyadmin в меню OSP).
+3. Логин MySQL обычно root, пароль часто пустой — см. подсказки OSPanel.
+
+Проверка: в таблице feedback_submissions появляются строки после отправки форм.
+
+=== Структура проекта ===
+
+Статика: assets/css, assets/js, assets/photos. Страницы в pages/*.php (картинки и ссылки из таблицы
+news_items). Скрипты API: api/. Главная: index.php.
+
+Картинки на сайте берутся из поля image_path в news_items по link_url страницы (например
+pages/home-news.php) и строка _subscribe_icon — иконка подписки и favicon.
+В image_path указывайте assets/photos/N.png (без ведущего /). Если картинки не видны при
+открытии из подпапки, в config.php задайте SITE_BASE_URI, например "/nesports".
+
+Если база создана по старому schema.sql без колонки list_on_home и с ссылками .html — один раз
+импортируйте в phpMyAdmin скрипт database/migrate_bind_images.sql (или выполните команды из него).
+
+Если база уже была заполнена старым schema.sql (пути photos/… и home-news.html без pages/),
+выполните в phpMyAdmin один раз:
+
+UPDATE news_items SET image_path = REPLACE(image_path, 'photos/', 'assets/photos/');
+UPDATE news_items SET link_url = CONCAT('pages/', link_url)
+  WHERE link_url NOT LIKE 'pages/%' AND link_url LIKE '%.html';
